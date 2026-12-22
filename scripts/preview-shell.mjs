@@ -1,6 +1,6 @@
 // The outer document owns history; each page frame is a fresh browsing context.
 // This avoids accumulating invisible iframe history alongside the page entries.
-export function installPreviewShell(pages,initialPage) {
+export function installPreviewShell(pages,initialPage,app="") {
  let frame=document.getElementById('preview-frame'),current=null,loadedPage='',serial=0;
  const positions=new Map();
  const valid=page=>typeof page==='string'&&Object.hasOwn(pages,page);
@@ -13,6 +13,7 @@ export function installPreviewShell(pages,initialPage) {
  };
  const routeURL=entry=>{
   const params=new URLSearchParams({page:entry.page==='index.html'?'home':entry.page.replace('.html','')});
+  if(app)params.set("app",app);
   if(entry.hash)params.set('section',entry.hash.slice(1));
   return '#'+params.toString();
  };
@@ -33,7 +34,7 @@ export function installPreviewShell(pages,initialPage) {
   current=entry;
   if(loadedPage===entry.page){position(entry,restore,smooth);return;}
   const next=document.createElement('iframe');
-  next.id='preview-frame';next.title='PhoneCam Link website preview';
+  next.id='preview-frame';next.title=(app||'TakaCam')+' website preview';
   next.srcdoc=pages[entry.page];
   next.onload=()=>{
    if(frame!==next)return;

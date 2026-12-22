@@ -1,10 +1,25 @@
 {
-  "repositoryUrl": "https://github.com/Sentinel-Android/phonecam-link-website",
+  "repositoryUrl": "https://github.com/Sentinel-Android/TakaCam",
   "releasesUrl": "",
   "releaseTag": "",
   "androidDownloadUrl": "",
   "windowsDownloadUrl": "",
-  "siteUrl": "",
-  "releaseLabel": "Available on GitHub",
-  "description": "Bring your Android phone camera to your Windows PC with PhoneCam Link. Explore the experience and get the apps from GitHub Releases."
+  "siteUrl": "https://takacam.aditusan.dev",
+  "releaseLabel": "Preview",
+  "description": "Bring your Android camera to Windows 11 with TakaCam. Connect over Wi-Fi, USB ADB or Wi-Fi Direct and choose a lens from your phone or PC.",
+  "appName": "TakaCam",
+  "repositoryPublic": false,
+  "studioGitHub": "https://github.com/Sentinel-Android",
+  "androidPackage": "com.adityavarma.phonecam_link",
+  "playPublished": false,
+  "microsoftProductId": "",
+  "publisherId": "ca-pub-6483738937839008",
+  "availability": "Store listings are planned. These links search the stores for TakaCam.",
+  "shareImage": "social-preview.jpg",
+  "imageDescription": "The alpine lake used in TakaCam’s framing demo.",
+  "descriptions": {
+    "privacy.html": "How the TakaCam website handles preferences, advertising and links to other sites.",
+    "downloads.html": "Check TakaCam availability and device requirements for Android and Windows.",
+    "get-started.html": "How to set up TakaCam on Android and Windows."
+  }
 }

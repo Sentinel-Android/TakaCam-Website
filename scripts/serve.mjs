@@ -27,4 +27,4 @@ createServer(async (req,res) => {
     res.writeHead(200,{'Content-Type':mime[path.extname(file)] || 'application/octet-stream','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});
     res.end(req.method === 'HEAD' ? undefined : bytes);
   } catch (error) { res.writeHead(error.code === 'ENOENT' ? 404 : 500,{'Content-Type':'text/plain'}).end(error.code === 'ENOENT' ? 'Not found' : 'Preview error: '+error.message); }
-}).listen(port,host,() => console.log(`PhoneCam Link ${built ? 'build preview' : 'development'}: http://${host}:${port}${prefix}/`));
+}).listen(port,host,() => console.log(`TakaCam ${built ? 'build preview' : 'development'}: http://${host}:${port}${prefix}/`));

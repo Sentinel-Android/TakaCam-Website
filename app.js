@@ -3,7 +3,7 @@ const root = document.documentElement;
 const media = window.matchMedia('(prefers-reduced-motion: reduce)');
 const motionButton = document.querySelector('.motion-toggle');
 let userMotion = null;
-try { userMotion = sessionStorage.getItem('phonecam-motion'); } catch { /* Storage is optional. */ }
+try { userMotion = sessionStorage.getItem('takacam-motion'); } catch { /* Storage is optional. */ }
 let paused = userMotion ? userMotion === 'paused' : media.matches;
 let frame = 0;
 let usbDemo = null;
@@ -39,18 +39,18 @@ function renderScroll() {
 function queueScroll() { updateTopButton(); if (!paused && !frame) frame = requestAnimationFrame(renderScroll); }
 function applyMotion() {
   root.classList.toggle('motion-paused', paused);
-  motionButton.setAttribute('aria-pressed', String(paused));
-  motionButton.setAttribute('aria-label', paused ? 'Enable motion' : 'Pause motion');
+  motionButton?.setAttribute('aria-pressed', String(paused));
+  motionButton?.setAttribute('aria-label', paused ? 'Enable motion' : 'Pause motion');
   if (paused) {
     cancelAnimationFrame(frame); frame = 0;
     stage?.style.setProperty('--hero-progress', '0');
   } else queueScroll();
   usbDemo?.syncMotion();
 }
-motionButton.addEventListener('click', () => {
+motionButton?.addEventListener('click', () => {
   paused = !paused;
   userMotion = paused ? 'paused' : 'active';
-  try { sessionStorage.setItem('phonecam-motion', userMotion); } catch { /* Optional preference. */ }
+  try { sessionStorage.setItem('takacam-motion', userMotion); } catch { /* Optional preference. */ }
   applyMotion();
 });
 media.addEventListener('change', () => { if (!userMotion) { paused = media.matches; applyMotion(); } });
@@ -72,20 +72,21 @@ if ('IntersectionObserver' in window) {
 const menuButton = document.querySelector('.menu-toggle');
 const menu = document.querySelector('#mobile-nav');
 function closeMenu(returnFocus = false) {
+  if (!menu || !menuButton) return;
   menu.hidden = true;
   menuButton.setAttribute('aria-expanded', 'false');
   menuButton.setAttribute('aria-label', 'Open menu');
   if (returnFocus) menuButton.focus();
 }
-menuButton.addEventListener('click', () => {
+menuButton?.addEventListener('click', () => {
   const open = menuButton.getAttribute('aria-expanded') === 'true';
   menu.hidden = open;
   menuButton.setAttribute('aria-expanded', String(!open));
   menuButton.setAttribute('aria-label', open ? 'Open menu' : 'Close menu');
 });
-menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => closeMenu()));
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) closeMenu(true); });
-document.addEventListener('click', e => { if (!menu.hidden && !e.target.closest('.site-header')) closeMenu(); });
+menu?.querySelectorAll('a').forEach(a => a.addEventListener('click', () => closeMenu()));
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && menu && !menu.hidden) closeMenu(true); });
+document.addEventListener('click', e => { if (menu && !menu.hidden && !e.target.closest('.site-header')) closeMenu(); });
 matchMedia('(min-width: 761px)').addEventListener('change', e => { if (e.matches) closeMenu(); });
 
 const descriptions = { wide: 'Landscape orientation.', portrait: 'Portrait orientation.' };
@@ -241,27 +242,60 @@ function createUSBDemo() {
 }
 usbDemo=createUSBDemo();
 
-// Load Google AdSense once on public content pages.
-(() => {
-  if (typeof location === 'undefined' || location.protocol !== 'https:') return;
-
-  // Keep privacy and error pages free of advertising.
-  if (/(?:^|\/)(?:privacy|404)(?:\.html|\/|$)/i.test(location.pathname)) {
-    return;
+// The app views come straight from the Flutter widget builds.
+for(const gallery of document.querySelectorAll('[data-gallery]')){
+  const choices=[...gallery.querySelectorAll('[data-view]')];
+  const themes=[...gallery.querySelectorAll('[data-tone]')];
+  const photos=[...gallery.querySelectorAll('[data-platform]')];
+  const zoom=gallery.querySelector('dialog');
+  let view=choices[0],tone='dark',enlarged;
+  function refresh(){
+    choices.forEach(el=>el.setAttribute('aria-pressed',String(el===view)));
+    themes.forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.tone===tone)));
+    photos.forEach(el=>{
+      const os=el.dataset.platform;
+      el.src=view.getAttribute('data-'+os+'-'+tone);
+      el.alt=gallery.dataset.gallery+' on '+os+' in '+tone+' mode, '+(os==='Android'?view.dataset.mobileLabel:view.textContent);
+    });
+    gallery.querySelector('[data-summary]').textContent=view.dataset.note;
   }
-
-  if (document.querySelector(
-    'script[src*="pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"]'
-  )) {
-    return;
+  choices.forEach(el=>el.addEventListener('click',()=>{view=el;refresh()}));
+  themes.forEach(el=>el.addEventListener('click',()=>{tone=el.dataset.tone;refresh()}));
+  for(const image of photos){
+    image.closest('button').addEventListener('click',()=>{
+      enlarged=image;
+      const photo=zoom.querySelector('img');
+      photo.src=image.src;photo.alt=image.alt;
+      zoom.showModal();
+    });
   }
-
-  const script = document.createElement('script');
-  script.async = true;
-  script.crossOrigin = 'anonymous';
-  script.src =
-    'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js' +
-    '?client=ca-pub-6483738937839008';
-
-  document.head.appendChild(script);
-})();
+  zoom.querySelector('button').addEventListener('click',()=>zoom.close());
+  zoom.addEventListener('click',event=>{if(event.target===zoom)zoom.close()});
+  zoom.addEventListener('close',()=>enlarged?.closest('button').focus({preventScroll:true}));
+  refresh();
+}
+// Demonstrations run locally. They never pair devices or touch user files.
+for(const group of document.querySelectorAll('[data-demo]')){
+ const buttons=[...group.querySelectorAll('button[data-example]')];
+ const panels=[...group.querySelectorAll('[data-result]')];
+ function choose(button){
+   buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+   panels.forEach(p=>p.hidden=p.dataset.result!==button.dataset.example);
+ }
+ buttons.forEach(b=>b.addEventListener('click',()=>choose(b)));
+ if(buttons.length)choose(buttons[0]);
+ const keys=group.querySelectorAll('[data-key]');
+ const status=group.querySelector('[data-input]');
+ keys.forEach(key=>key.addEventListener('click',()=>{
+   keys.forEach(k=>k.setAttribute('aria-pressed',String(k===key)));
+   status.textContent=key.dataset.key;
+ }));
+ const receivers=[...group.querySelectorAll('input[data-receiver]')];
+ const update=()=>{
+  receivers.forEach(r=>r.closest('label').classList.toggle('listens',r.checked));
+  const count=receivers.filter(r=>r.checked).length;
+  group.querySelector('[data-output]').textContent=count===0?'Select a receiver':count===1?'1 receiver selected':'2 receivers selected';
+ };
+ receivers.forEach(r=>r.addEventListener('change',update));
+ if(receivers.length)update();
+}

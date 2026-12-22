@@ -38,25 +38,53 @@ export function resolveConfig(raw, { production = false, siteUrl = process.env.S
   return config;
 }
 export const linkAttrs = url => url ? `href="${escapeHTML(url)}"` : 'role="link" aria-disabled="true" tabindex="-1"';
-export const pages = ['index.html','downloads.html','get-started.html'];
-export async function render({ production = false, siteUrl, page = 'index.html' } = {}) {
-  if (!pages.includes(page)) throw new Error('Unknown page');
-  const suffix = page === 'index.html' ? '' : page;
-  const config = resolveConfig(JSON.parse(await readFile(path.join(root,'site.config.json'),'utf8')), { production, siteUrl });
-  const connections = JSON.parse(await readFile(path.join(root,'content/connectivity.json'),'utf8'));
-  const tokens = {
-    CONNECTIVITY: renderConnections(connections),
-    DESCRIPTION: escapeHTML(config.description),
-    ANDROID_ATTRS: linkAttrs(config.androidUrl), WINDOWS_ATTRS: linkAttrs(config.windowsUrl),
-    RELEASES_ATTRS: linkAttrs(config.releasesUrl), REPOSITORY_ATTRS: linkAttrs(config.repositoryUrl),
-    RELEASE_MESSAGE: escapeHTML(config.repositoryUrl ? config.releaseLabel : 'Download links will appear when a public release is available.'),
-    YEAR: String(new Date().getFullYear()),
-    SEO_TAGS: config.siteUrl ? `<link rel="canonical" href="${escapeHTML(config.siteUrl)}/${suffix}">\n  <meta property="og:url" content="${escapeHTML(config.siteUrl)}/${suffix}">\n  <meta property="og:image" content="${escapeHTML(config.siteUrl)}/assets/social-preview.jpg">\n  <meta property="og:image:alt" content="An alpine mountain and lake, the illustrative camera scene from PhoneCam Link.">` : '<meta name="robots" content="noindex, nofollow">'
-  };
-  const source = await readFile(path.join(root,page),'utf8');
-  const html = source.replace(/\{\{([A-Z_]+)\}\}/g, (_, token) => {
-    if (!(token in tokens)) throw new Error(`Unknown template token: ${token}`);
+export const pages = ['index.html','downloads.html','get-started.html','privacy.html'];
+
+function storeAttrs(config,platform) {
+ const enabled=platform==='android'?config.playPublished:config.microsoftProductId;
+ const target=platform==='android'
+    ?'https://play.google.com/store/apps/details?id='+encodeURIComponent(config.androidPackage)
+    :'https://apps.microsoft.com/detail/'+encodeURIComponent(config.microsoftProductId);
+ const fallback=platform==='android'
+    ?'https://play.google.com/store/search?q='+encodeURIComponent(config.appName)+'&c=apps'
+    :'https://apps.microsoft.com/search?query='+encodeURIComponent(config.appName);
+ return linkAttrs(enabled ? target : fallback)+' target="_blank" rel="noopener noreferrer"';
+}
+
+export async function render({production=false,siteUrl,page='index.html'}={}){
+ if(!pages.includes(page))throw new Error('Unknown page');
+ const raw=JSON.parse(await readFile(path.join(root,'site.config.json'),'utf8'));
+ if(siteUrl!==undefined)raw.siteUrl=siteUrl;
+ const config=resolveConfig(raw,{production,siteUrl});
+ const connections=JSON.parse(await readFile(path.join(root,'content/connectivity.json'),'utf8'));
+ const source=await readFile(path.join(root,page),'utf8');
+ const canonical=config.siteUrl+'/'+(page==='index.html'?'':page);
+ const publisher=config.publisherId;
+ if(!/^ca-pub-\d{16}$/.test(publisher))throw new Error('Check the AdSense publisher ID.');
+ const description=escapeHTML(config.descriptions?.[page]||config.description);
+ const githubPublic=config.repositoryPublic;
+ const tokens={
+    DESCRIPTION:description,
+    CONNECTIVITY:source.includes('{{CONNECTIVITY}}')?renderConnections(connections):'',
+    REPOSITORY_ATTRS:linkAttrs(githubPublic?config.repositoryUrl:config.studioGitHub)+' target="_blank" rel="noopener noreferrer"',
+    REPOSITORY_LABEL:githubPublic?config.appName+' on GitHub':'Aditusan on GitHub',
+    ANDROID_ATTRS:storeAttrs(config,'android'),
+    WINDOWS_ATTRS:storeAttrs(config,'windows'),
+    PLAY_ACTION:config.playPublished?'Get it on Google Play':'Search Google Play',
+    WINDOWS_ACTION:config.microsoftProductId?'Get it from Microsoft Store':'Search Microsoft Store',
+    STORE_STATUS:config.microsoftProductId&&config.playPublished?'Available on Android and Windows.':config.availability,
+    YEAR:String(new Date().getFullYear()),
+    ADSENSE:production&&page!=='privacy.html'?`<meta name="google-adsense-account" content="${publisher}">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${publisher}" crossorigin="anonymous"></script>`:'',
+    SEO_TAGS:`<link rel="canonical" href="${escapeHTML(canonical)}">
+  <meta property="og:url" content="${escapeHTML(canonical)}">
+  <meta property="og:image" content="${escapeHTML(config.siteUrl)}/assets/${escapeHTML(config.shareImage)}">
+  <meta property="og:image:alt" content="${escapeHTML(config.imageDescription)}">
+  <meta name="twitter:card" content="summary_large_image">`
+ };
+ const html=source.replace(/\{\{([A-Z_]+)\}\}/g,(_,token)=>{
+    if(!Object.hasOwn(tokens,token))throw new Error('Unknown token '+token);
     return tokens[token];
-  });
-  return { html, config };
+ });
+ return {html,config};
 }

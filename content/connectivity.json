@@ -4,7 +4,7 @@
     "title": "Wi-Fi",
     "eyebrow": "WI-FI",
     "headline": "Wi-Fi",
-    "description": "Connect your phone and PC to the same Wi-Fi network. PhoneCam Link discovers the camera so you can place it where the shot works best.",
+    "description": "Connect your phone and PC to the same Wi-Fi network. TakaCam discovers the camera so you can place it where the shot works best.",
     "status": "implemented",
     "visual": "wireless",
     "steps": [

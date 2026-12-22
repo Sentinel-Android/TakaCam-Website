@@ -20,3 +20,7 @@ test('Offline cross-page links retain their section target; external and modifie
 test('The home logo asks the parent to record a top-of-page route',()=>{
  const e=environment({reduced:true});assert.equal(e.click('#'),true);assert.equal(e.messages[0].type,'phonecam-preview-section');assert.equal(e.messages[0].hash,'#');
 });
+
+test('Privacy opens in the same offline review',()=>{
+ const e=environment();assert.equal(e.click('./privacy.html'),true);assert.equal(e.messages[0].page,'privacy.html');
+});

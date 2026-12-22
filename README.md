@@ -1,38 +1,34 @@
-# PhoneCam Link website
+# TakaCam website
 
-A static, three-page Android-to-Windows product website. No backend, support service, external fonts, runtime dependencies or GPT Sites. HTML, CSS and plain JavaScript with Node.js 22+ build scripts.
+Bring your Android camera to Windows 11 with TakaCam. Connect over Wi-Fi, USB ADB or Wi-Fi Direct and choose a lens from your phone or PC.
 
-## Preview
+Open `preview.html` for a standalone offline review. The site includes Home, Downloads, Get Started and Privacy. The release build also includes a custom error page, sitemap, robots file and advertising seller file.
 
-Open `dist/index.html` after extracting the complete ZIP, or run:
+## Local workflow
 
-```sh
-node scripts/serve.mjs
-```
+Use Node.js 22 or later. The website uses the built-in Node.js modules and needs no dependency installation.
 
-Visit `http://localhost:5173`. Read `SETUP.md` for Windows setup, GitHub release configuration and GitHub Pages deployment.
+| Command | Result |
+| --- | --- |
+| `npm run dev` | Serve the source at `http://127.0.0.1:5173` |
+| `npm run check` | Check rendering, configuration, controls and navigation |
+| `npm run preview:file` | Recreate the offline review |
+| `npm run build` | Build for local testing without advertising |
+| `npm run build:release` | Recreate the production directory |
+| `npm run preview` | Serve the current production directory locally |
 
-## Pages
+## Source
 
-- Home: unbranded device hero, Meet/Zoom calls, livestreaming, reconstructed app UI, lens selector, illustrative quality slider, expandable framing demo, modular connectivity and a one-shot USB ADB setup walkthrough.
-- Downloads: Android and Windows downloads, separate GitHub repository and releases links, system requirements.
-- Get Started: Wi-Fi, USB ADB, Wi-Fi Direct and camera-source selection instructions.
+Edit the page templates in the project root. `content/connectivity.json` supplies the tabbed options. `styles.css` and `app.js` are shared across pages. `scripts/render.mjs` applies site settings and metadata. The Pages workflow publishes the generated `dist/` directory.
 
-## Commands
+## Configuration
 
-```sh
-node --test scripts/*.test.mjs
-node scripts/build.mjs
-node scripts/serve.mjs --dist
-node scripts/preview-file.mjs
-```
+`site.config.json` sets the proposed address, store links, repository and publisher. Set `playPublished` when `androidPackage` points to the public listing. Enter the Windows listing ID in `microsoftProductId`. Set `repositoryPublic` once `repositoryUrl` is public. Until then the site links to the studio profile and store searches. Check the availability copy again if only one store is ready.
 
-Set actual public URLs in `site.config.json` before `node scripts/build.mjs --production`. No repository URL was supplied; unconfigured links are visibly disabled in the review build.
+`siteUrl` takes priority over the build environment. Its current value is `https://takacam.aditusan.dev`. The release build inserts the configured AdSense script into the home, setup and download pages. Keep `ads.txt` in sync with `publisherId`. Offline previews, the privacy page and the error page omit ads.
 
-## Edit
+## Content
 
-Page content: the three source HTML files. Theme and responsive layouts: `styles.css`. Interactions: `app.js`. Extensible transport cards: `content/connectivity.json`. Optimized illustrations: `assets/`. Build and routing: `scripts/`.
+Camera controls and settings for Android and Windows. The lens, sharpness, framing and USB setup examples are illustrations. The camera device may still appear as PhoneCam Link on Windows.
 
-See `DESIGN.md`, `ASSETS.md` and `VALIDATION.md` for visual direction, provenance and verification limits. The app-source archive is intentionally not bundled with the website.
-
-The offline `PhoneCam-Link-Preview.html` includes Home, Downloads and Get Started in one file. People are shown only in call/streaming concepts; both phone screens show PhoneCam Link controls. Device names are confined to the development test-device note.
+The screenshots show version 1.1.31. See `ASSETS.md` for details.
